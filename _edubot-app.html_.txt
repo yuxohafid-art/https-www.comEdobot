@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduBot – AI Education Bot</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-light: #FDFCFB;
+      --bg-beige: #F5F3F0;
+      --accent-terracotta: #E2725B;
+      --accent-rust: #B7410E;
+      --text-dark: #4A4A4A;
+      --text-muted: #9E9E9E;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    /* ===== SCREEN MANAGEMENT ===== */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* ===== LANDING PAGE ===== */
+    header {
+      background-color: var(--bg-beige);
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+      border-radius: 0 0 var(--radius) var(--radius);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+      margin-bottom: 2rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .grad-cap {
+      width: 36px;
+      height: 36px;
+      fill: currentColor;
+    }
+
+    h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-dark);
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .cta-button, button {
+      padding: 0.875rem 2rem;
+      background-color: var(--accent-terracotta);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(226, 114, 91, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .cta-button:hover, button:hover {
+      background-color: var(--accent-rust);
+      transform: translateY(-2px);
+    }
+
+    button.secondary {
+      background-color: transparent;
+      color: var(--accent-terracotta);
+      border: 2px solid var(--accent-terracotta);
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background-color: var(--accent-terracotta);
+      color: white;
+    }
+
+    .container {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    section {
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-family: "Playfair Display", serif;
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      text-align: center;
+      color: var(--text-dark);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: white;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .chat-preview {
+      background-color: var(--bg-beige);
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .chat-bubble {
+      display: inline-block;
+      padding: 0.8rem 1.2rem;
+      border-radius: 18px;
+      margin: 0.5rem 0;
+      max-width: 80%;
+      font-size: 0.95rem;
+    }
+
+    .bubble-ai {
+      background-color: var(--bg-light);
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    .bubble-user {
+      background-color: #EAC488;
+      color: #4A4A4A;
+      margin-left: auto;
+      display: block;
+      text-align: right;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    /* ===== AUTH SCREEN ===== */
+    .auth-container {
+      max-width: 400px;
+      margin: 4rem auto;
+      padding: 2rem;
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .auth-title {
+      font-family: "Playfair Display", serif;
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: var(--text-dark);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid var(--bg-beige);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: "Inter", sans-serif;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent-terracotta);
+    }
+
+    .auth-button {
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .toggle-auth {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .toggle-auth button {
+      background: none;
+      border: none;
+      color: var(--accent-terracotta);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .error-message {
+      background-color: #fdd;
+      color: #c33;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    /* ===== DASHBOARD SCREEN ===== */
+    .dashboard-header {
+      background-color: var(--bg-beige);
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background-color: var(--accent-terracotta);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+
+    .logout-btn {
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+    }
+
+    .chat-interface {
+      display: flex;
+      flex-direction: column;
+      height: 80vh;
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background-color: var(--bg-beige);
+      padding: 1.5rem;
+      border-bottom: 1px solid #eee;
+      text-align: center;
+    }
+
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .message {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .message.user {
+      justify-content: flex-end;
+    }
+
+    .message.ai {
+      justify-content: flex-start;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-bubble {
+      max-width: 70%;
+      padding: 0.8rem 1.2rem;
+      border-radius: 18px;
+      word-wrap: break-word;
+    }
+
+    .message.user .message-bubble {
+      background-color: var(--accent-terracotta);
+      color: white;
+    }
+
+    .message.ai .message-bubble {
+      background-color: var(--bg-beige);
+      color: var(--text-dark);
+      border: 1px solid #ddd;
+    }
+
+    .input-area {
+      padding: 1.5rem;
+      border-top: 1px solid #eee;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--bg-beige);
+      border-radius: 24px;
+      font-size: 0.95rem;
+      font-family: "Inter", sans-serif;
+    }
+
+    .input-area input:focus {
+      outline: none;
+      border-color: var(--accent-terracotta);
+    }
+
+    .send-btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 24px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .section-title {
+        font-size: 1.3rem;
+      }
+
+      .chat-interface {
+        height: 70vh;
+      }
+
+      .message-bubble {
+        max-width: 90%;
+      }
+
+      .dashboard-header {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== LANDING PAGE ===== -->
+  <div id="landing" class="screen active">
+    <header>
+      <div class="logo">
+        <svg class="grad-cap" viewBox="0 0 24 24">
+          <path d="M12 1L6 6v12l6 3 6-3V6l-6-5zm4.5 14.5L12 18l-4.5-2.5V7l-3 2v8l5 2.5 5-2.5V9l-3-2v5.5z" fill="currentColor" />
+        </svg>
+        <h1>EduBot</h1>
+      </div>
+      <p class="subtitle">
+        Your friendly AI‑powered study companion, like a warm chat at your favorite coffee shop.
+      </p>
+      <button class="cta-button" onclick="showScreen('login')">Mulai Belajar Sekarang</button>
+    </header>
+
+    <div class="container">
+      <section>
+        <h2 class="section-title">Apa EduBot Bisa Bantu?</h2>
+        <div class="features">
+          <div class="card">
+            <h3>📖 Jelaskan Materi</h3>
+            <p>EduBot bisa menjelaskan topik pelajaran dengan bahasa yang lebih santai dan mudah dimengerti.</p>
+          </div>
+          <div class="card">
+            <h3>✏️ Latihan Soal</h3>
+            <p>Berikan soal atau jawabanmu, EduBot akan membantu memeriksa dan memberi penjelasan singkat.</p>
+          </div>
+          <div class="card">
+            <h3>📰 Rangkum Artikel</h3>
+            <p>Paste teks atau artikel, EduBot akan membuat ringkasan poin‑poin penting dengan bahasamu.</p>
+          </div>
+          <div class="card">
+            <h3>⏰ Jadwal Belajar</h3>
+            <p>Sebutkan targetmu, EduBot akan bantu merancang jadwal belajar mingguan yang realistis.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Preview Chat EduBot</h2>
+        <div class="chat-preview">
+          <p style="font-size: 0.95rem; margin-bottom: 1rem;">Kamu bisa ngobrol dengan EduBot seperti chat di aplikasi:</p>
+          <div class="chat-container">
+            <div class="chat-bubble bubble-ai">
+              Hi! Saya EduBot, asisten belajarmu. Mau belajar apa hari ini?
+            </div>
+            <div class="chat-bubble bubble-user">
+              Jelaskan limit fungsi matematika SMA dong.
+            </div>
+            <div class="chat-bubble bubble-ai">
+              Oke, limit itu cara kita melihat nilai fungsi saat x mendekati angka tertentu, tanpa benar‑benar sampai ke angka itu. Bisa dibayangkan seperti "mendekati" tapi belum sampai...
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="login" class="screen">
+    <div class="auth-container">
+      <h2 class="auth-title">Login</h2>
+      <div class="error-message" id="loginError"></div>
+      
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="nama@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Kata Sandi</label>
+          <input type="password" id="loginPassword" required placeholder="Masukkan kata sandi" />
+        </div>
+        <button type="submit" class="cta-button auth-button">Masuk</button>
+      </form>
+
+      <div class="toggle-auth">
+        Belum punya akun? <button onclick="showScreen('register')">Daftar di sini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REGISTER SCREEN ===== -->
+  <div id="register" class="screen">
+    <div class="auth-container">
+      <h2 class="auth-title">Daftar</h2>
+      <div class="error-message" id="registerError"></div>
+      
+      <form onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="registerName">Nama Lengkap</label>
+          <input type="text" id="registerName" required placeholder="Nama Anda" />
+        </div>
+        <div class="form-group">
+          <label for="registerEmail">Email</label>
+          <input type="email" id="registerEmail" required placeholder="nama@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="registerPassword">Kata Sandi</label>
+          <input type="password" id="registerPassword" required placeholder="Minimal 6 karakter" />
+        </div>
+        <div class="form-group">
+          <label for="registerConfirm">Konfirmasi Kata Sandi</label>
+          <input type="password" id="registerConfirm" required placeholder="Ulangi kata sandi" />
+        </div>
+        <button type="submit" class="cta-button auth-button">Daftar</button>
+      </form>
+
+      <div class="toggle-auth">
+        Sudah punya akun? <button onclick="showScreen('login')">Masuk di sini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD / CHAT SCREEN ===== -->
+  <div id="dashboard" class="screen">
+    <div class="container" style="padding-top: 1.5rem;">
+      <div class="dashboard-header">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div>
+            <strong id="userName">User</strong>
+            <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Versi Standar</p>
+          </div>
+        </div>
+        <button class="logout-btn secondary" onclick="handleLogout()">Keluar</button>
+      </div>
+
+      <div class="chat-interface">
+        <div class="chat-header">
+          <h2 style="margin: 0; font-family: 'Playfair Display', serif;">Chat dengan EduBot</h2>
+          <p style="margin: 0.5rem 0 0 0; color: var(--text-muted); font-size: 0.9rem;">Tanyakan apa saja tentang pelajaran</p>
+        </div>
+
+        <div class="messages-container" id="messagesContainer">
+          <div class="message ai">
+            <div class="message-bubble">
+              Halo! Saya EduBot, asisten belajarmu. Mau belajar apa hari ini? 😊
+            </div>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <input 
+            type="text" 
+            id="userInput" 
+            placeholder="Ketik pertanyaanmu di sini..." 
+            onkeypress="handleKeyPress(event)"
+          />
+          <button class="send-btn" onclick="sendMessage()">Kirim</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>EduBot – AI Education Bot. Untuk pembelajaran, bukan untuk jawaban ngawur. Selalu cek ulang informasi penting.</p>
+  </footer>
+
+  <script>
+    // ===== SIMPLE LOCAL STORAGE AUTH SYSTEM =====
+    const users = JSON.parse(localStorage.getItem('edubot_users')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('edubot_current_user')) || null;
+
+    // Check if user is already logged in
+    if (currentUser) {
+      showScreen('dashboard');
+    }
+
+    // ===== SCREEN MANAGEMENT =====
+    function showScreen(screenName) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      document.getElementById(screenName).classList.add('active');
+    }
+
+    // ===== AUTHENTICATION =====
+    function handleRegister(event) {
+      event.preventDefault();
+      
+      const name = document.getElementById('registerName').value.trim();
+      const email = document.getElementById('registerEmail').value.trim();
+      const password = document.getElementById('registerPassword').value;
+      const confirm = document.getElementById('registerConfirm').value;
+      const errorDiv = document.getElementById('registerError');
+
+      // Validation
+      if (password.length < 6) {
+        showError(errorDiv, 'Kata sandi minimal 6 karakter');
+        return;
+      }
+
+      if (password !== confirm) {
+        showError(errorDiv, 'Kata sandi tidak cocok');
+        return;
+      }
+
+      if (users.some(u => u.email === email)) {
+        showError(errorDiv, 'Email sudah terdaftar');
+        return;
+      }
+
+      // Create new user
+      const newUser = {
+        id: Date.now(),
+        name,
+        email,
+        password: btoa(password), // Simple encoding (not secure!)
+        createdAt: new Date().toISOString()
+      };
+
+      users.push(newUser);
+      localStorage.setItem('edubot_users', JSON.stringify(users));
+      
+      // Auto login
+      currentUser = { id: newUser.id, name: newUser.name, email: newUser.email };
+      localStorage.setItem('edubot_current_user', JSON.stringify(currentUser));
+      
+      errorDiv.classList.remove('show');
+      showScreen('dashboard');
+      updateUserDisplay();
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errorDiv = document.getElementById('loginError');
+
+      const user = users.find(u => u.email === email && u.password === btoa(password));
+
+      if (!user) {
+        showError(errorDiv, 'Email atau kata sandi salah');
+        return;
+      }
+
+      currentUser = { id: user.id, name: user.name, email: user.email };
+      localStorage.setItem('edubot_current_user', JSON.stringify(currentUser));
+      
+      errorDiv.classList.remove('show');
+      showScreen('dashboard');
+      updateUserDisplay();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem('edubot_current_user');
+      document.getElementById('messagesContainer').innerHTML = `
+        <div class="message ai">
+          <div class="message-bubble">
+            Halo! Saya EduBot, asisten belajarmu. Mau belajar apa hari ini? 😊
+          </div>
+        </div>
+      `;
+      document.getElementById('userInput').value = '';
+      showScreen('landing');
+    }
+
+    function showError(element, message) {
+      element.textContent = message;
+      element.classList.add('show');
+      setTimeout(() => {
+        element.classList.remove('show');
+      }, 4000);
+    }
+
+    function updateUserDisplay() {
+      if (currentUser) {
+        document.getElementById('userName').textContent = currentUser.name;
+        document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+      }
+    }
+
+    // ===== CHAT FUNCTIONALITY =====
+    const aiResponses = {
+      'limit': 'Limit adalah konsep matematika yang menjelaskan perilaku fungsi saat variabel mendekati nilai tertentu. Bayangkan seperti mendekati pintu tapi belum membukanya—itu adalah limit! 📐',
+      'integral': 'Integral adalah kebalikan dari turunan (derivative). Jika turunan itu mencari kecepatan, integral mencari luas di bawah kurva. Ada integral tentu dan tak tentu. 📊',
+      'turunan': 'Turunan menunjukkan laju perubahan suatu fungsi. Secara geometris, turunan adalah kemiringan garis singgung kurva di suatu titik. 📈',
+      'halo': 'Halo juga! 👋 Ada yang bisa saya bantu? Tanyakan soal pelajaran, minta penjelasan materi, atau yang lain!',
+      'terima kasih': 'Sama-sama! Senang bisa membantu. Ada lagi yang ingin dipelajari? 😊',
+      'default': 'Itu pertanyaan menarik! Saya bisa membantu dengan penjelasan materi, latihan soal, merangkum artikel, atau merancang jadwal belajarmu. Tanya apa lagi? 💡'
+    };
+
+    function sendMessage() {
+      const input = document.getElementById('userInput');
+      const message = input.value.trim();
+
+      if (!message) return;
+
+      // Add user message
+      addMessage(message, 'user');
+      input.value = '';
+
+      // Simulate AI response delay
+      setTimeout(() => {
+        const response = getAIResponse(message);
+        addMessage(response, 'ai');
+      }, 600);
+    }
+
+    function handleKeyPress(event) {
+      if (event.key === 'Enter') {
+        sendMessage();
+      }
+    }
+
+    function addMessage(text, sender) {
+      const container = document.getElementById('messagesContainer');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}`;
+      
+      const bubble = document.createElement('div');
+      bubble.className = 'message-bubble';
+      bubble.textContent = text;
+      
+      messageDiv.appendChild(bubble);
+      container.appendChild(messageDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function getAIResponse(userMessage) {
+      const lower = userMessage.toLowerCase();
+      
+      for (const [key, response] of Object.entries(aiResponses)) {
+        if (lower.includes(key)) {
+          return response;
+        }
+      }
+      
+      return aiResponses['default'];
+    }
+
+    // Initial display
+    updateUserDisplay();
+  </script>
+</body>
+</html>
